@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Local / machine-specific Claude Code settings
+.claude/settings.local.json
+
+# Secrets & credentials (this app reads tokens from ~/.claude and ~/.codex at
+# runtime — none belong in the repo, but guard against accidental commits)
+.env
+.env.*
+*.credentials.json
+.credentials.json
+auth.json
+account.json
+*.pem
+*.key
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db

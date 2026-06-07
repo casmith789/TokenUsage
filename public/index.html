@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Token Usage</title>
+<style>
+  :root {
+    --bg: #f5f5f4;
+    --card: #ffffff;
+    --card-2: #ececea;
+    --ink: #1c1c1a;
+    --muted: #78756f;
+    --line: #e3e1dd;
+    --accent: #3b6cf6;
+    --accent-soft: #d7e0fd;
+    --radius: 14px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18;
+      --card: #232320;
+      --card-2: #2c2c28;
+      --ink: #f3f1ec;
+      --muted: #9c988f;
+      --line: #34332e;
+      --accent: #6c92ff;
+      --accent-soft: #2a3656;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px 20px 80px; }
+
+  header.top {
+    display: flex; align-items: center; gap: 10px 12px;
+    flex-wrap: wrap; margin-bottom: 14px;
+  }
+  h1 { font-size: 15px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 11px; margin-top: 1px; }
+  .spacer { flex: 1; }
+
+  .seg { display: inline-flex; background: var(--card-2); border-radius: 8px; padding: 2px; gap: 2px; }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted);
+    font: inherit; font-size: 12px; font-weight: 550;
+    padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  }
+  .seg button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  .btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font: inherit; font-size: 12px; font-weight: 550;
+    padding: 5px 11px; border-radius: 8px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: var(--card-2); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn .spin { width: 13px; height: 13px; border-radius: 50%;
+    border: 2px solid var(--muted); border-top-color: transparent;
+    animation: spin .7s linear infinite; display: none; }
+  .btn.loading .spin { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+  @media (max-width: 720px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  .card { background: var(--card-2); border-radius: var(--radius); padding: 14px 16px; }
+  .card .label { color: var(--muted); font-size: 12.5px; margin-bottom: 6px; }
+  .card .value { font-size: 22px; font-weight: 680; letter-spacing: -0.02em; }
+  .card .value small { font-size: 13px; font-weight: 550; color: var(--muted); }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 18px 8px; margin-bottom: 22px; }
+  .panel h2 { font-size: 14px; margin: 0 0 2px; font-weight: 620; }
+  .panel .hint { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+
+  .chart { width: 100%; height: 240px; display: block; }
+  .bar { cursor: pointer; transition: opacity .12s; }
+  .bar:hover { opacity: .82; }
+  .axis { fill: var(--muted); font-size: 11px; font-family: var(--mono); }
+  .grid-line { stroke: var(--line); stroke-width: 1; }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .row {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden;
+  }
+  .row-head {
+    display: grid; grid-template-columns: 1fr auto auto auto; gap: 14px;
+    align-items: center; padding: 13px 16px; cursor: pointer;
+  }
+  @media (max-width: 640px) {
+    .row-head { grid-template-columns: 1fr auto; gap: 6px 14px; }
+    .row-head .cost { grid-column: 2; }
+  }
+  .row-head:hover { background: var(--card-2); }
+  .date { font-weight: 600; font-size: 14.5px; }
+  .date .rel { color: var(--muted); font-weight: 500; font-size: 12.5px; margin-left: 8px; }
+  .agents { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip { font-size: 11px; background: var(--accent-soft); color: var(--accent);
+    padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .tok { font-family: var(--mono); font-size: 13.5px; text-align: right; }
+  .tok small { color: var(--muted); }
+  .cost { font-family: var(--mono); font-size: 14px; font-weight: 650; text-align: right; min-width: 76px; }
+  .caret { color: var(--muted); transition: transform .15s; font-size: 12px; }
+  .row.open .caret { transform: rotate(90deg); }
+
+  .row-body { display: none; padding: 2px 16px 14px; border-top: 1px solid var(--line); }
+  .row.open .row-body { display: block; }
+  .bd-grid { display: grid; grid-template-columns: 1fr auto auto auto; gap: 4px 18px;
+    font-family: var(--mono); font-size: 12.5px; padding-top: 10px; }
+  .bd-grid .h { color: var(--muted); font-weight: 600; }
+  .bd-grid .r { text-align: right; }
+  .bd-grid .model { font-family: var(--sans); font-weight: 550; }
+
+  .limit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .lcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 13px; }
+  .lcard .head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 9px; }
+  .lcard .name { font-weight: 650; font-size: 15px; }
+  .lcard .plan { font-size: 11px; background: var(--card-2); color: var(--muted);
+    padding: 2px 8px; border-radius: 999px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .lcard .note { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .gauge { margin-top: 9px; }
+  .gauge:first-of-type { margin-top: 0; }
+  .gauge .grow { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .gauge .gname { font-size: 12.5px; color: var(--muted); font-weight: 550; }
+  .gauge .gleft { font-family: var(--mono); font-size: 14px; font-weight: 680; }
+  .gauge .track { height: 9px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  .gauge .fill { height: 100%; border-radius: 999px; transition: width .4s ease; }
+  .gauge .reset { font-size: 11.5px; color: var(--muted); margin-top: 5px; font-family: var(--mono); }
+  .ok { color: #2e9e5b; } .warn { color: #d68a1e; } .crit { color: #c0392b; }
+  .bg-ok { background: #2e9e5b; } .bg-warn { background: #d68a1e; } .bg-crit { background: #c0392b; }
+  @media (prefers-color-scheme: dark) {
+    .ok { color: #4cc97e; } .warn { color: #e6a83c; } .crit { color: #ff7a6b; }
+    .bg-ok { background: #3fb872; } .bg-warn { background: #e0a23a; } .bg-crit { background: #e8675a; }
+  }
+
+  .state { text-align: center; color: var(--muted); padding: 60px 0; font-size: 14px; }
+  .err { color: #c0392b; }
+  @media (prefers-color-scheme: dark) { .err { color: #ff7a6b; } }
+  .footnote { color: var(--muted); font-size: 12px; margin-top: 16px; }
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 10;
+    background: var(--ink); color: var(--bg); font-size: 12px;
+    padding: 6px 9px; border-radius: 7px; opacity: 0; transition: opacity .1s;
+    font-family: var(--mono); white-space: nowrap; transform: translate(-50%, -120%);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Token Usage</h1>
+      <div class="sub" id="sub">Across all coding agents · powered by ccusage</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="seg" id="range">
+      <button data-range="7">7d</button>
+      <button data-range="30">30d</button>
+      <button data-range="all" class="active">All</button>
+    </div>
+    <button class="btn" id="refresh">
+      <span class="spin"></span><span class="lbl">Refresh</span>
+    </button>
+  </header>
+
+  <div id="limits"></div>
+  <div id="content"></div>
+  <div class="footnote" id="foot"></div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
