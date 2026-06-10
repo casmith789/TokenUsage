@@ -2,6 +2,7 @@
   "name": "token-usage",
   "version": "1.0.0",
   "description": "Per-day token usage dashboard powered by ccusage (Codex, Claude Code, and more).",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "start": "node server.js"
