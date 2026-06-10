@@ -105,6 +105,22 @@ function fmtReset(iso) {
   return `resets ${when} (${rel})`;
 }
 
+// Compare actual usage to where you'd be if the allowance were spent evenly
+// across the window. delta > 0 = ahead of (faster than) even pace; < 0 = behind.
+function computePace(w) {
+  if (!w.resetsAt || !w.windowMinutes) return null;
+  const durMs = w.windowMinutes * 60000;
+  const start = new Date(w.resetsAt).getTime() - durMs;
+  let elapsed = (Date.now() - start) / durMs;
+  elapsed = Math.min(1, Math.max(0, elapsed));
+  const expected = elapsed * 100; // even-pace utilization by now
+  const delta = w.usedPercent - expected;
+  const mag = Math.abs(Math.round(delta));
+  if (mag < 3) return { expected, cls: "", text: "● on even pace" };
+  if (delta > 0) return { expected, cls: "over", text: `▲ ${mag}% ahead of even pace` };
+  return { expected, cls: "under", text: `▼ ${mag}% behind even pace` };
+}
+
 function renderLimits(providers) {
   if (!providers.length) { limitsEl.innerHTML = ""; return; }
   const cards = providers.map((p) => {
@@ -112,10 +128,13 @@ function renderLimits(providers) {
     if (p.available && p.windows?.length) {
       const gauges = p.windows.map((w) => {
         const tier = tierClass(w.leftPercent);
+        const pace = computePace(w);
+        const marker = pace ? `<div class="marker" title="even-pace mark: ${Math.round(pace.expected)}% by now" style="left:${pace.expected}%"></div>` : "";
+        const paceBadge = pace ? `<span class="pace ${pace.cls}">${pace.text}</span>` : "";
         return `<div class="gauge">
           <div class="grow"><span class="gname">${w.label}</span><span class="gleft ${tier}">${Math.round(w.leftPercent)}% left</span></div>
-          <div class="track"><div class="fill bg-${tier}" style="width:${Math.max(2, w.usedPercent)}%"></div></div>
-          <div class="reset">${fmtReset(w.resetsAt)}</div>
+          <div class="track"><div class="fill bg-${tier}" style="width:${Math.max(2, w.usedPercent)}%"></div>${marker}</div>
+          <div class="gfoot"><span class="reset">${fmtReset(w.resetsAt)}</span>${paceBadge}</div>
         </div>`;
       }).join("");
       return `<div class="lcard">${head}${gauges}</div>`;

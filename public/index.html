@@ -132,14 +132,21 @@
   .gauge .grow { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
   .gauge .gname { font-size: 12.5px; color: var(--muted); font-weight: 550; }
   .gauge .gleft { font-family: var(--mono); font-size: 14px; font-weight: 680; }
-  .gauge .track { height: 9px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  .gauge .track { position: relative; height: 9px; background: var(--card-2); border-radius: 999px; }
   .gauge .fill { height: 100%; border-radius: 999px; transition: width .4s ease; }
-  .gauge .reset { font-size: 11.5px; color: var(--muted); margin-top: 5px; font-family: var(--mono); }
+  .gauge .marker { position: absolute; top: -3px; height: 15px; width: 2px; border-radius: 2px;
+    background: var(--ink); opacity: .42; transform: translateX(-1px); }
+  .gauge .gfoot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 6px; }
+  .gauge .reset { font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+  .gauge .pace { font-size: 11px; font-weight: 650; font-family: var(--mono); white-space: nowrap; color: var(--muted); }
+  .gauge .pace.over { color: #c87f12; }
+  .gauge .pace.under { color: #2e9e5b; }
   .ok { color: #2e9e5b; } .warn { color: #d68a1e; } .crit { color: #c0392b; }
   .bg-ok { background: #2e9e5b; } .bg-warn { background: #d68a1e; } .bg-crit { background: #c0392b; }
   @media (prefers-color-scheme: dark) {
     .ok { color: #4cc97e; } .warn { color: #e6a83c; } .crit { color: #ff7a6b; }
     .bg-ok { background: #3fb872; } .bg-warn { background: #e0a23a; } .bg-crit { background: #e8675a; }
+    .gauge .pace.over { color: #e6a83c; } .gauge .pace.under { color: #4cc97e; }
   }
 
   .state { text-align: center; color: var(--muted); padding: 60px 0; font-size: 14px; }

@@ -165,12 +165,13 @@ async function readClaudeLimits() {
       return { id: "claude", label: "Claude", available: false, note };
     }
     const u = await resp.json();
-    const win = (slot, label) => {
+    const win = (slot, label, windowMinutes) => {
       if (!slot || typeof slot.utilization !== "number") return null;
       return {
         label,
         usedPercent: slot.utilization,
         leftPercent: Math.max(0, 100 - slot.utilization),
+        windowMinutes,
         resetsAt: slot.resets_at || null,
       };
     };
@@ -180,7 +181,7 @@ async function readClaudeLimits() {
       available: true,
       plan,
       source: "api.anthropic.com/oauth/usage",
-      windows: [win(u.five_hour, "5-hour"), win(u.seven_day, "Weekly")].filter(Boolean),
+      windows: [win(u.five_hour, "5-hour", 300), win(u.seven_day, "Weekly", 10080)].filter(Boolean),
     };
     claudeCache = { at: Date.now(), value };
     return value;
